@@ -151,11 +151,17 @@
             
             <a-assets>
                 <a-asset-item id="model-thai-house" src="/models/isan_thai_house_hernkeay/scene.gltf"></a-asset-item>
-                
                 <a-asset-item id="model-garland" src="/models/thailand_garland/scene.gltf"></a-asset-item>
                 <a-asset-item id="model-steamer" src="/models/thai_style_steamer/scene.gltf"></a-asset-item>
                 <a-asset-item id="model-pillow" src="/models/thai_triangle_pillow_scaniverse_lidar/scene.gltf"></a-asset-item>
+                
+                <audio id="sound-ambient" src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav" preload="auto"></audio>
+                <audio id="sound-river" src="/sounds/river.mp3" preload="auto"></audio>
+                <audio id="sound-horse" src="/sounds/horse.mp3" preload="auto"></audio>
+                <audio id="sound-talk" src="/sounds/people_talking.mp3" preload="auto"></audio>
             </a-assets>
+
+            <a-sound src="#sound-ambient" autoplay="true" loop="true" volume="0.3"></a-sound>
 
             <a-entity id="world-env" environment="preset: forest; skyType: atmosphere; lighting: none; shadow: true"></a-entity>
             <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
@@ -177,6 +183,8 @@
                 <a-cylinder position="0.3 0.4 -0.8" radius="0.1" height="0.8" color="#3E2723" shadow></a-cylinder>
                 <a-cylinder position="0 1.8 0.2" radius="0.3" height="1" color="#8A2BE2" shadow></a-cylinder>
                 <a-sphere position="0 2.5 0.2" radius="0.25" color="#FFDEAD" shadow></a-sphere>
+                
+                <a-sound src="#sound-horse" autoplay="true" loop="true" volume="0.5" maxDistance="20" rolloffFactor="1"></a-sound>
             </a-entity>
 
             <a-plane position="-25 0.1 -30" rotation="-90 0 0" width="15" height="100" material="color: #1E90FF; transparent: true; opacity: 0.8"></a-plane>
@@ -185,6 +193,8 @@
                 <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
                 <a-cone position="0 2.2 0" radius-bottom="0.5" height="0.2" color="#DEB887" shadow></a-cone>
                 <a-cylinder position="0 1.2 -1.5" radius="0.02" height="3" color="#654321" rotation="60 0 0" shadow></a-cylinder>
+                
+                <a-sound src="#sound-river" autoplay="true" loop="true" volume="0.9" maxDistance="15" rolloffFactor="1"></a-sound>
             </a-entity>
 
             <a-entity position="0 0 -20">
@@ -198,6 +208,8 @@
                 </a-entity>
                 <a-text value="..." position="0 2.6 0" align="center" color="#FFFFFF" scale="2 2 2" 
                         animation="property: position; to: 0 2.8 0; dur: 800; loop: true; dir: alternate"></a-text>
+                        
+                <a-sound src="#sound-talk" autoplay="true" loop="true" volume="0.4" maxDistance="12" rolloffFactor="1"></a-sound>
             </a-entity>
 
             <a-entity class="clickable" quest-item position="-8 1 -12"
@@ -205,7 +217,6 @@
                       animation__float="property: position; dir: alternate; to: -8 1.5 -12; loop: true; dur: 1500; easing: easeInOutSine">
                 <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
                 <a-text value="พวงมาลัย" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
-                
                 <a-gltf-model src="#model-garland" scale="1 1 1"></a-gltf-model>
             </a-entity>
 
@@ -214,7 +225,6 @@
                       animation__float="property: position; dir: alternate; to: -15 1.5 -25; loop: true; dur: 1500; easing: easeInOutSine">
                 <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
                 <a-text value="หวดนึ่งข้าว" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
-                
                 <a-gltf-model src="#model-steamer" scale="0.005 0.005 0.005"></a-gltf-model>
             </a-entity>
 
@@ -223,9 +233,9 @@
                       animation__float="property: position; dir: alternate; to: 10 1.5 -45; loop: true; dur: 1500; easing: easeInOutSine">
                 <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
                 <a-text value="หมอนสามเหลี่ยม" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
-                
                 <a-gltf-model src="#model-pillow" scale="2 2 2"></a-gltf-model>
             </a-entity>
+
             <a-camera position="0 1.6 0" wasd-controls="acceleration: 150">
                 <a-cursor color="#FFF"></a-cursor>
             </a-camera>
