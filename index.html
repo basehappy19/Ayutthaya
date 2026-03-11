@@ -2,26 +2,23 @@
 <html>
     <head>
         <meta charset="utf-8" />
-        <title>Ayutthaya: The Time Weaver - Living Era</title>
+        <title>Ayutthaya: The Time Weaver - Masterpiece</title>
         <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
         <script src="https://unpkg.com/aframe-environment-component@1.3.3/dist/aframe-environment-component.min.js"></script>
 
         <style>
             /* ========================================= */
-            /* 🌟 ระบบหน้าจอเริ่มเกม (Start Menu) */
+            /* 🌟 ระบบ UI ทั่วไป และ Start Screen */
             /* ========================================= */
+            body { font-family: "Tahoma", sans-serif; user-select: none; }
             #start-screen {
                 position: absolute; top: 0; left: 0; width: 100%; height: 100%;
                 background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
                 z-index: 9999; display: flex; flex-direction: column;
-                justify-content: center; align-items: center; color: white;
-                font-family: "Tahoma", sans-serif; text-align: center;
+                justify-content: center; align-items: center; color: white; text-align: center;
                 transition: opacity 1s ease-out;
             }
-            .title-game {
-                font-size: 3.5em; color: #FFD700; margin-bottom: 10px;
-                text-shadow: 0px 0px 20px #DAA520;
-            }
+            .title-game { font-size: 3.5em; color: #FFD700; margin-bottom: 10px; text-shadow: 0px 0px 20px #DAA520; }
             .subtitle { font-size: 1.5em; margin-bottom: 40px; color: #E0FFFF; }
             .start-btn {
                 padding: 15px 50px; font-size: 1.5em; background: #FFD700; color: #000;
@@ -30,18 +27,14 @@
             }
             .start-btn:hover { transform: scale(1.1); background: #FFF; box-shadow: 0 0 30px #FFF; }
 
-            /* ========================================= */
-            /* UI ต่างๆ ของเกม */
-            /* ========================================= */
-            #dialogue-box, #info-box {
+            /* กล่องพูดคุย และ กล่องข้อมูล */
+            .overlay-box {
                 display: none; position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%);
-                width: 80%; max-width: 600px; background: rgba(0, 0, 0, 0.8); border: 2px solid #d4af37;
-                color: white; padding: 20px; font-family: "Tahoma", sans-serif; border-radius: 10px;
-                z-index: 999; text-align: center; box-shadow: 0px 0px 15px #ffd700;
+                width: 80%; max-width: 600px; background: rgba(0, 0, 0, 0.85); border: 2px solid #d4af37;
+                color: white; padding: 20px; border-radius: 10px; z-index: 999; text-align: center; box-shadow: 0px 0px 15px #ffd700;
             }
-            #npc-name, .info-title { color: #ffd700; font-weight: bold; font-size: 1.2em; margin-bottom: 10px; }
-            #npc-text, .info-desc { font-size: 1.1em; line-height: 1.5; }
-            
+            .box-title { color: #ffd700; font-weight: bold; font-size: 1.3em; margin-bottom: 10px; }
+            .box-desc { font-size: 1.1em; line-height: 1.5; }
             .close-btn { 
                 margin-top: 15px; padding: 10px 20px; background: #d4af37; color: black; 
                 border: none; cursor: pointer; font-weight: bold; border-radius: 5px; 
@@ -50,137 +43,176 @@
             #quest-hud {
                 position: absolute; top: 20px; right: 20px; background: rgba(0, 0, 0, 0.7);
                 border: 2px solid #00FFFF; color: white; padding: 10px 20px;
-                font-family: "Tahoma", sans-serif; border-radius: 8px; z-index: 999;
-                font-size: 1.2em; box-shadow: 0px 0px 10px #00FFFF;
+                border-radius: 8px; z-index: 998; font-size: 1.2em; box-shadow: 0px 0px 10px #00FFFF;
             }
-            #quest-complete-box {
+
+            /* ========================================= */
+            /* 🎒 ระบบคลังความรู้ (Inventory System) */
+            /* ========================================= */
+            #inventory-btn {
+                position: absolute; bottom: 20px; right: 20px; padding: 15px 20px;
+                background: #8B4513; color: white; border: 2px solid #FFD700; border-radius: 50px;
+                font-size: 1.2em; font-weight: bold; cursor: pointer; z-index: 998; box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            }
+            #inventory-btn:hover { background: #A0522D; transform: scale(1.05); }
+
+            #inventory-menu {
                 display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-                width: 80%; max-width: 500px; background: rgba(0, 50, 0, 0.9);
-                border: 3px solid #00FF00; color: white; padding: 30px;
-                font-family: "Tahoma", sans-serif; border-radius: 15px;
-                z-index: 1000; text-align: center; box-shadow: 0px 0px 20px #00FF00;
+                width: 80%; max-width: 500px; background: rgba(30, 20, 10, 0.95); border: 3px solid #FFD700;
+                color: white; padding: 30px; border-radius: 15px; z-index: 1000; text-align: center; box-shadow: 0px 0px 30px #FFD700;
+            }
+            .inv-item-btn {
+                display: block; width: 100%; margin: 10px 0; padding: 15px; font-size: 1.2em;
+                background: #444; color: #888; border: 2px solid #666; border-radius: 8px; cursor: not-allowed;
+            }
+            .inv-item-btn.unlocked {
+                background: #2E8B57; color: white; border-color: #00FF00; cursor: pointer; font-weight: bold;
+            }
+            .inv-item-btn.unlocked:hover { background: #3CB371; transform: scale(1.02); }
+
+            /* โหมดหมุนดูโมเดล (Inspect Mode) */
+            #inspect-ui {
+                display: none; position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+                width: 80%; max-width: 600px; background: rgba(0, 0, 0, 0.8); border: 2px solid #00FFFF;
+                color: white; padding: 20px; border-radius: 10px; z-index: 1001; text-align: center;
+                box-shadow: 0px 0px 20px #00FFFF;
+            }
+            #inspect-bg { /* ฉากหลังดำเบลอๆ ตอนดูโมเดล */
+                display: none; position: absolute; top:0; left:0; width:100%; height:100%;
+                background: rgba(0,0,0,0.7); z-index: 1000;
             }
         </style>
 
         <script>
+            // =========================================
+            // ฐานข้อมูลไอเทม (Item Database)
+            // =========================================
+            const itemDB = {
+                'garland': { 
+                    name: 'พวงมาลัยดอกไม้', 
+                    desc: 'งานฝีมือประณีตของสตรีชาววัง ใช้สำหรับบูชาพระหรือประดับตกแต่ง แสดงถึงความละเอียดอ่อนและศิลปะไทยที่สืบทอดมาแต่โบราณ', 
+                    modelUrl: '#model-garland', scale: '2 2 2' 
+                },
+                'steamer': { 
+                    name: 'หวดนึ่งข้าว', 
+                    desc: 'ภูมิปัญญาชาวบ้านในการทำอาหาร สะท้อนถึงวิถีชีวิตเกษตรกรรมและการบริโภคข้าวเหนียวเป็นหลักในบางพื้นที่ เป็นเครื่องปั้นดินเผาหรือไม้ไผ่สาน', 
+                    modelUrl: '#model-steamer', scale: '0.015 0.015 0.015' 
+                },
+                'pillow': { 
+                    name: 'หมอนสามเหลี่ยม', 
+                    desc: 'ของใช้ในครัวเรือนที่มีเอกลักษณ์ มักทอด้วยผ้าขิด แสดงถึงงานหัตถกรรมพื้นบ้านและความผูกพันในครอบครัว ใช้ต้อนรับแขกบ้านแขกเมือง', 
+                    modelUrl: '#model-pillow', scale: '4 4 4' 
+                }
+            };
+
+            let inventory = { garland: false, steamer: false, pillow: false };
+            let collectedCount = 0;
+            const totalItems = Object.keys(itemDB).length;
+
             // ฟังก์ชันเริ่มเกม
             function enterMetaverse() {
                 const startScreen = document.getElementById("start-screen");
                 startScreen.style.opacity = "0";
                 setTimeout(() => { startScreen.style.display = "none"; }, 1000);
-                
-                // กระตุ้นให้เสียงทำงาน
-                document.querySelectorAll('a-sound').forEach(function(soundEntity) {
-                    if (soundEntity.components.sound) {
-                        soundEntity.components.sound.playSound();
-                    }
-                });
+                document.querySelectorAll('a-sound').forEach(function(s) { if(s.components.sound) s.components.sound.playSound(); });
             }
 
-            // ระบบป้ายให้ความรู้ (Info Board)
-            AFRAME.registerComponent("info-interact", {
-                init: function () {
-                    this.el.addEventListener("click", () => {
-                        document.getElementById("info-box").style.display = "block";
-                    });
-                }
-            });
-
-            function closeInfo() {
-                document.getElementById("info-box").style.display = "none";
-            }
-
-            const npcDialogues = [
-                { name: "ออกขุนวิจิตร", text: "ยินดีต้อนรับสู่กรุงศรีอยุธยา! บ้านเมืองของเรากว้างขวาง เจ้าจงระวังม้าเร็วที่วิ่งผ่านไปมาด้วยเล่า" },
-                { name: "แม่หญิงจันทร์", text: "ตลาดป่าขนมวันนี้คึกคักมากเลยเจ้าค่ะ ฝั่งกระโน้นก็มีคนกำลังตกปลาในแม่น้ำด้วย" },
-                { name: "พ่อค้าชาวโปรตุเกส", text: "Greetings! แดดวันนี้ช่างสว่างสดใส เหมาะแก่การล่องเรือและค้าขายยิ่งนัก!" },
-            ];
-
-            function showDialogue(npcIndex) {
-                document.getElementById("npc-name").innerText = npcDialogues[npcIndex].name;
-                document.getElementById("npc-text").innerText = npcDialogues[npcIndex].text;
-                document.getElementById("dialogue-box").style.display = "block";
-            }
-
-            function closeDialogue() {
-                document.getElementById("dialogue-box").style.display = "none";
-            }
-
-            AFRAME.registerComponent("npc-interact", {
-                schema: { id: { type: "number", default: 0 } },
-                init: function () {
-                    this.el.addEventListener("click", () => {
-                        showDialogue(this.data.id);
-                    });
-                },
-            });
-
-            // ระบบ Logic ของภารกิจ
-            let collectedItems = 0;
-            const totalItems = 3;
-
+            // ระบบการเก็บของ (Quest Item)
             AFRAME.registerComponent("quest-item", {
+                schema: { type: { type: "string" } }, // รับค่าว่าเป็นไอเทมชนิดไหน
                 init: function () {
                     this.el.addEventListener("click", () => {
-                        if (this.el.getAttribute("data-collected") === "true") return;
-                        this.el.setAttribute("data-collected", "true");
+                        let itemType = this.data.type;
+                        if (inventory[itemType]) return; // ถ้าเก็บแล้วให้ข้าม
 
-                        collectedItems++;
-                        document.getElementById("quest-progress").innerText = `${collectedItems}/${totalItems}`;
+                        // อัปเดตคลังความรู้
+                        inventory[itemType] = true;
+                        collectedCount++;
+                        document.getElementById("quest-progress").innerText = `${collectedCount}/${totalItems}`;
 
+                        // อัปเดตปุ่มใน Inventory Menu ให้กดได้
+                        let btn = document.getElementById(`btn-${itemType}`);
+                        btn.classList.add("unlocked");
+                        btn.innerText = `📦 ${itemDB[itemType].name} (ปลดล็อกแล้ว)`;
+
+                        // ซ่อนโมเดลจากโลก
                         this.el.setAttribute("visible", "false");
                         this.el.classList.remove("clickable");
 
-                        if (collectedItems >= totalItems) {
-                            document.getElementById("quest-complete-box").style.display = "block";
+                        // เช็คจบเควสต์
+                        if (collectedCount >= totalItems) {
+                            setTimeout(() => {
+                                document.getElementById("box-quest-complete").style.display = "block";
+                            }, 1000);
                         }
                     });
                 },
             });
 
-            function closeQuestComplete() {
-                document.getElementById("quest-complete-box").style.display = "none";
+            // =========================================
+            // ระบบ UI คลังความรู้ (Inventory UI Logic)
+            // =========================================
+            function toggleInventory() {
+                let menu = document.getElementById("inventory-menu");
+                menu.style.display = (menu.style.display === "block") ? "none" : "block";
             }
 
+            function inspectItem(itemType) {
+                if (!inventory[itemType]) return; // ถ้ายังไม่ปลดล็อก กดไม่ได้
+
+                // ซ่อนเมนูคลัง
+                document.getElementById("inventory-menu").style.display = "none";
+                
+                // โชว์ UI อธิบาย + พื้นหลังดำ
+                document.getElementById("inspect-bg").style.display = "block";
+                document.getElementById("inspect-ui").style.display = "block";
+                document.getElementById("inspect-title").innerText = itemDB[itemType].name;
+                document.getElementById("inspect-desc").innerText = itemDB[itemType].desc;
+
+                // นำโมเดล 3D มาโชว์หน้ากล้อง (โหมด Inspect)
+                let inspectModel = document.getElementById("inspect-model");
+                inspectModel.setAttribute("gltf-model", itemDB[itemType].modelUrl);
+                inspectModel.setAttribute("scale", itemDB[itemType].scale);
+                inspectModel.setAttribute("visible", "true");
+            }
+
+            function closeInspect() {
+                // ปิดโหมดดูโมเดล
+                document.getElementById("inspect-bg").style.display = "none";
+                document.getElementById("inspect-ui").style.display = "none";
+                document.getElementById("inspect-model").setAttribute("visible", "false");
+            }
+
+            // ระบบ UI ทั่วไป
+            function closeUI(id) { document.getElementById(id).style.display = "none"; }
+            function showDialogue(name, text) {
+                document.getElementById("npc-name").innerText = name;
+                document.getElementById("npc-text").innerText = text;
+                document.getElementById("box-dialogue").style.display = "block";
+            }
+
+            AFRAME.registerComponent("npc-interact", {
+                schema: { name: {type: 'string'}, text: {type: 'string'} },
+                init: function () {
+                    this.el.addEventListener("click", () => showDialogue(this.data.name, this.data.text));
+                }
+            });
+            AFRAME.registerComponent("info-interact", {
+                init: function () { this.el.addEventListener("click", () => document.getElementById("box-info").style.display = "block"); }
+            });
+
+            // หมู่บ้าน (ย่อโค้ดให้สั้นลง)
             AFRAME.registerComponent("village-generator", {
                 init: function () {
                     let sceneEl = this.el;
-
                     for (let i = 0; i < 8; i++) {
-                        let zPos = -15 - i * 18; 
-                        let xPos = i % 2 === 0 ? 16 : -16; 
-                        let rotation = i % 2 === 0 ? -90 : 90;
-
                         let house = document.createElement("a-entity");
-                        house.setAttribute("position", `${xPos} 0 ${zPos}`);
-                        house.setAttribute("rotation", `0 ${rotation} 0`);
-
+                        house.setAttribute("position", `${i % 2 === 0 ? 16 : -16} 0 ${-15 - i * 18}`);
+                        house.setAttribute("rotation", `0 ${i % 2 === 0 ? -90 : 90} 0`);
                         house.innerHTML = `<a-gltf-model src="#model-thai-house" scale="1 1 1" shadow></a-gltf-model>`;
                         sceneEl.appendChild(house);
                     }
-
-                    const npcPositions = [{ x: -4, z: -15 }, { x: 6, z: -25 }, { x: -5, z: -40 }];
-                    const npcColors = ["#8B0000", "#FF69B4", "#4682B4"];
-
-                    for (let i = 0; i < 3; i++) {
-                        let npc = document.createElement("a-entity");
-                        npc.setAttribute("position", `${npcPositions[i].x} 0 ${npcPositions[i].z}`);
-                        npc.setAttribute("npc-interact", `id: ${i}`);
-                        npc.classList.add("clickable");
-
-                        npc.innerHTML = `
-                            <a-cylinder position="0 0.8 0" radius="0.4" height="1.6" color="${npcColors[i]}" shadow></a-cylinder>
-                            <a-sphere position="0 1.8 0" radius="0.35" color="#FFDEAD" shadow></a-sphere>
-                            <a-text value="Click to Talk" position="0 2.5 0" align="center" color="#FFF" scale="0.8 0.8 0.8"></a-text>
-                        `;
-
-                        npc.setAttribute(
-                            "animation",
-                            `property: position; to: ${npcPositions[i].x + 2} 0 ${npcPositions[i].z}; dur: ${3000 + i * 1000}; loop: true; dir: alternate; easing: linear`
-                        );
-                        sceneEl.appendChild(npc);
-                    }
-                },
+                }
             });
         </script>
     </head>
@@ -193,26 +225,42 @@
             <button class="start-btn" onclick="enterMetaverse()">เข้าสู่ Metaverse</button>
         </div>
 
-        <div id="dialogue-box">
-            <div id="npc-name">NPC Name</div>
-            <div id="npc-text">Dialogue goes here...</div>
-            <button class="close-btn" onclick="closeDialogue()">ปิดหน้าต่าง (Close)</button>
+        <div id="box-dialogue" class="overlay-box">
+            <div id="npc-name" class="box-title">NPC</div>
+            <div id="npc-text" class="box-desc">...</div>
+            <button class="close-btn" onclick="closeUI('box-dialogue')">ปิดหน้าต่าง</button>
         </div>
 
-        <div id="info-box">
-            <div class="info-title">วัดพระศรีสรรเพชญ์</div>
-            <div class="info-desc">เป็นอดีตวัดหลวงประจำพระราชวังโบราณ อยุธยา สร้างขึ้นราวปี พ.ศ. 2035 <br>ความโดดเด่นคือเจดีย์ทรงลังกาสามองค์ที่ตั้งเรียงรายกันอย่างงดงามตระการตา</div>
-            <button class="close-btn" onclick="closeInfo()">รับทราบข้อมูล</button>
+        <div id="box-info" class="overlay-box">
+            <div class="box-title">วัดพระศรีสรรเพชญ์</div>
+            <div class="box-desc">เป็นอดีตวัดหลวงประจำพระราชวังโบราณ อยุธยา สร้างขึ้นราวปี พ.ศ. 2035 <br>ความโดดเด่นคือเจดีย์ทรงลังกาสามองค์ที่ตั้งเรียงรายกันอย่างงดงามตระการตา</div>
+            <button class="close-btn" onclick="closeUI('box-info')">รับทราบข้อมูล</button>
         </div>
 
-        <div id="quest-hud">
-            ภารกิจ: รวบรวมของใช้โบราณ <span id="quest-progress">0/3</span>
-        </div>
+        <div id="quest-hud">ภารกิจ: รวบรวมของใช้โบราณ <span id="quest-progress">0/3</span></div>
 
-        <div id="quest-complete-box">
+        <div id="box-quest-complete" class="overlay-box" style="background: rgba(0, 50, 0, 0.9); border-color: #00FF00;">
             <h2 style="color: #00FF00;">🎉 ภารกิจสำเร็จ! 🎉</h2>
-            <p>คุณรวบรวมของใช้ในวิถีชีวิตโบราณครบ 3 ชิ้นแล้ว<br>เยี่ยมมาก! สิ่งเหล่านี้คือภาพสะท้อนอดีตอันงดงามของกรุงศรีอยุธยา</p>
-            <button class="close-btn" style="background: #00FF00; color: black;" onclick="closeQuestComplete()">ยอดเยี่ยม</button>
+            <p>คุณรวบรวมของใช้ในวิถีชีวิตโบราณครบ 3 ชิ้นแล้ว<br>สามารถเปิดคลังความรู้เพื่อศึกษาประวัติศาสตร์ของสิ่งของเหล่านี้ได้เลย!</p>
+            <button class="close-btn" style="background: #00FF00; color: black;" onclick="closeUI('box-quest-complete')">ยอดเยี่ยม</button>
+        </div>
+
+        <button id="inventory-btn" onclick="toggleInventory()">🎒 คลังความรู้</button>
+
+        <div id="inventory-menu">
+            <h2 style="color: #FFD700; margin-top: 0;">คลังโบราณวัตถุ</h2>
+            <p>คลิกที่สิ่งของเพื่อตรวจสอบข้อมูลประวัติศาสตร์</p>
+            <button id="btn-garland" class="inv-item-btn" onclick="inspectItem('garland')">🔒 พวงมาลัย (ยังไม่พบ)</button>
+            <button id="btn-steamer" class="inv-item-btn" onclick="inspectItem('steamer')">🔒 หวดนึ่งข้าว (ยังไม่พบ)</button>
+            <button id="btn-pillow" class="inv-item-btn" onclick="inspectItem('pillow')">🔒 หมอนสามเหลี่ยม (ยังไม่พบ)</button>
+            <button class="close-btn" onclick="toggleInventory()" style="margin-top: 20px;">ปิดกระเป๋า</button>
+        </div>
+
+        <div id="inspect-bg"></div>
+        <div id="inspect-ui">
+            <div id="inspect-title" class="box-title">ชื่อไอเทม</div>
+            <div id="inspect-desc" class="box-desc">คำอธิบายประวัติศาสตร์...</div>
+            <button class="close-btn" onclick="closeInspect()" style="background: #00FFFF;">กลับไปหน้าคลังความรู้</button>
         </div>
 
         <a-scene shadow="type: pcfsoft" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
@@ -230,7 +278,6 @@
             </a-assets>
 
             <a-sound src="#sound-ambient" autoplay="true" loop="true" volume="0.3"></a-sound>
-
             <a-entity id="world-env" environment="preset: forest; skyType: atmosphere; lighting: none; shadow: true"></a-entity>
             <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
             <a-light type="directional" color="#fffff0" intensity="1.2" position="-1 5 2" castShadow="true"></a-light>
@@ -238,13 +285,10 @@
             <a-entity position="0 0 -80">
                 <a-cylinder position="0 10 0" radius="15" height="20" material="color: #FFD700; roughness: 0.2; metalness: 0.8" shadow></a-cylinder>
                 <a-cone position="0 35 0" radius-bottom="15" radius-top="0" height="30" material="color: #DAA520; roughness: 0.2; metalness: 0.8" shadow></a-cone>
-                
-                <a-entity class="clickable" info-interact position="0 1.5 16"
-                          animation="property: position; dir: alternate; to: 0 1.8 16; loop: true; dur: 2000; easing: easeInOutSine">
+                <a-entity class="clickable" info-interact position="0 1.5 16" animation="property: position; dir: alternate; to: 0 1.8 16; loop: true; dur: 2000; easing: easeInOutSine">
                     <a-cylinder radius="0.8" height="3" material="color: #FFD700; transparent: true; opacity: 0.3; side: double"></a-cylinder>
                     <a-light type="point" color="#FFD700" intensity="2" distance="5"></a-light>
-                    <a-text value="? ประวัติศาสตร์ ?" position="0 2 0" align="center" color="#FFFFFF" scale="1.5 1.5 1.5"
-                            animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear"></a-text>
+                    <a-text value="? ประวัติศาสตร์ ?" position="0 2 0" align="center" color="#FFFFFF" scale="1.5 1.5 1.5" animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear"></a-text>
                 </a-entity>
             </a-entity>
 
@@ -259,7 +303,6 @@
                 <a-cylinder position="0.3 0.4 -0.8" radius="0.1" height="0.8" color="#3E2723" shadow></a-cylinder>
                 <a-cylinder position="0 1.8 0.2" radius="0.3" height="1" color="#8A2BE2" shadow></a-cylinder>
                 <a-sphere position="0 2.5 0.2" radius="0.25" color="#FFDEAD" shadow></a-sphere>
-                
                 <a-sound src="#sound-horse" autoplay="true" loop="true" volume="0.5" maxDistance="20" rolloffFactor="1"></a-sound>
             </a-entity>
 
@@ -269,44 +312,37 @@
                 <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
                 <a-cone position="0 2.2 0" radius-bottom="0.5" height="0.2" color="#DEB887" shadow></a-cone>
                 <a-cylinder position="0 1.2 -1.5" radius="0.02" height="3" color="#654321" rotation="60 0 0" shadow></a-cylinder>
-                
                 <a-sound src="#sound-river" autoplay="true" loop="true" volume="0.9" maxDistance="15" rolloffFactor="1"></a-sound>
             </a-entity>
 
-            <a-entity position="0 0 -20">
-                <a-entity position="-0.8 0 0" rotation="0 90 0">
+            <a-entity position="-0.8 0 -20" rotation="0 90 0">
+                <a-entity class="clickable" npc-interact="name: แม่หญิงจันทร์; text: ตลาดป่าขนมวันนี้คึกคักมากเลยเจ้าค่ะ ฝั่งกระโน้นก็มีคนกำลังตกปลาในแม่น้ำด้วย">
                     <a-cylinder position="0 0.8 0" radius="0.35" height="1.6" color="#FF8C00" shadow></a-cylinder>
                     <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
                 </a-entity>
-                <a-entity position="0.8 0 0" rotation="0 -90 0">
+            </a-entity>
+            <a-entity position="0.8 0 -20" rotation="0 -90 0">
+                <a-entity class="clickable" npc-interact="name: พ่อค้าชาวโปรตุเกส; text: Greetings! แดดวันนี้ช่างสว่างสดใส เหมาะแก่การล่องเรือและค้าขายยิ่งนัก!">
                     <a-cylinder position="0 0.8 0" radius="0.35" height="1.6" color="#4B0082" shadow></a-cylinder>
                     <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
                 </a-entity>
-                <a-text value="..." position="0 2.6 0" align="center" color="#FFFFFF" scale="2 2 2" 
-                        animation="property: position; to: 0 2.8 0; dur: 800; loop: true; dir: alternate"></a-text>
-                        
-                <a-sound src="#sound-talk" autoplay="true" loop="true" volume="0.4" maxDistance="12" rolloffFactor="1"></a-sound>
             </a-entity>
+            <a-text value="..." position="0 2.6 -20" align="center" color="#FFFFFF" scale="2 2 2" animation="property: position; to: 0 2.8 -20; dur: 800; loop: true; dir: alternate"></a-text>
+            <a-sound position="0 1.6 -20" src="#sound-talk" autoplay="true" loop="true" volume="0.4" maxDistance="12" rolloffFactor="1"></a-sound>
 
-            <a-entity class="clickable" quest-item position="-8 1 -12"
-                      animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear"
-                      animation__float="property: position; dir: alternate; to: -8 1.5 -12; loop: true; dur: 1500; easing: easeInOutSine">
+            <a-entity class="clickable" quest-item="type: garland" position="-8 1 -12" animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear" animation__float="property: position; dir: alternate; to: -8 1.5 -12; loop: true; dur: 1500; easing: easeInOutSine">
                 <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
                 <a-text value="พวงมาลัย" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
                 <a-gltf-model src="#model-garland" scale="1 1 1"></a-gltf-model>
             </a-entity>
 
-            <a-entity class="clickable" quest-item position="-15 1 -25"
-                      animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear"
-                      animation__float="property: position; dir: alternate; to: -15 1.5 -25; loop: true; dur: 1500; easing: easeInOutSine">
+            <a-entity class="clickable" quest-item="type: steamer" position="-15 1 -25" animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear" animation__float="property: position; dir: alternate; to: -15 1.5 -25; loop: true; dur: 1500; easing: easeInOutSine">
                 <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
                 <a-text value="หวดนึ่งข้าว" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
                 <a-gltf-model src="#model-steamer" scale="0.005 0.005 0.005"></a-gltf-model>
             </a-entity>
 
-            <a-entity class="clickable" quest-item position="10 1 -45"
-                      animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear"
-                      animation__float="property: position; dir: alternate; to: 10 1.5 -45; loop: true; dur: 1500; easing: easeInOutSine">
+            <a-entity class="clickable" quest-item="type: pillow" position="10 1 -45" animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear" animation__float="property: position; dir: alternate; to: 10 1.5 -45; loop: true; dur: 1500; easing: easeInOutSine">
                 <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
                 <a-text value="หมอนสามเหลี่ยม" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
                 <a-gltf-model src="#model-pillow" scale="2 2 2"></a-gltf-model>
@@ -314,7 +350,13 @@
 
             <a-camera position="0 1.6 0" wasd-controls="acceleration: 150">
                 <a-cursor color="#FFF"></a-cursor>
+                
+                <a-entity id="inspect-model" visible="false" position="0 0 -1.5" 
+                          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear">
+                </a-entity>
+                <a-light type="point" intensity="1" distance="5" position="0 1 0"></a-light>
             </a-camera>
+
         </a-scene>
     </body>
 </html>
