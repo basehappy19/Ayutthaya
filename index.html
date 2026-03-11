@@ -2,8 +2,7 @@
 <html>
     <head>
         <meta charset="utf-8" />
-        <title>Ayutthaya: The Time Weaver - Master Edition</title>
-
+        <title>Ayutthaya: The Time Weaver - Golden Era</title>
         <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
         <script src="https://unpkg.com/aframe-environment-component@1.3.3/dist/aframe-environment-component.min.js"></script>
 
@@ -46,15 +45,9 @@
                 font-weight: bold;
                 border-radius: 5px;
             }
-            .close-btn:hover {
-                background: #fff8dc;
-            }
         </style>
 
         <script>
-            // ==========================================
-            // 1. ระบบจัดการการพูดคุย (Dialogue System)
-            // ==========================================
             const npcDialogues = [
                 {
                     name: "ออกขุนวิจิตร",
@@ -82,120 +75,66 @@
                 document.getElementById("dialogue-box").style.display = "none";
             }
 
-            // Component สำหรับให้คลิก NPC แล้วเรียกหน้าต่างพูดคุย
             AFRAME.registerComponent("npc-interact", {
                 schema: { id: { type: "number", default: 0 } },
                 init: function () {
                     this.el.addEventListener("click", () => {
                         showDialogue(this.data.id);
-                        // ทำให้ NPC กระโดดเบาๆ เวลากดคุย
-                        this.el.setAttribute(
-                            "animation__jump",
-                            "property: position; dir: alternate; dur: 200; to: " +
-                                this.el.object3D.position.x +
-                                " " +
-                                (this.el.object3D.position.y + 0.5) +
-                                " " +
-                                this.el.object3D.position.z,
-                        );
                     });
                 },
             });
 
-            // ==========================================
-            // 2. ระบบจำลองหมู่บ้านอัตโนมัติ (Village Generator)
-            // ==========================================
             AFRAME.registerComponent("village-generator", {
                 init: function () {
                     let sceneEl = this.el;
 
-                    // สร้างบ้าน 8 หลัง วางเรียงตามแนวถนน
+                    // สร้างบ้าน 8 หลัง
                     for (let i = 0; i < 8; i++) {
                         let zPos = -10 - i * 10;
-                        let xPos = i % 2 === 0 ? 12 : -12; // สลับซ้ายขวา
+                        let xPos = i % 2 === 0 ? 12 : -12;
                         let rotation = i % 2 === 0 ? -90 : 90;
 
                         let house = document.createElement("a-entity");
                         house.setAttribute("position", `${xPos} 0 ${zPos}`);
                         house.setAttribute("rotation", `0 ${rotation} 0`);
 
-                        // โครงสร้างบ้าน (ย่อโค้ดด้วยการใช้ innerHTML)
                         house.innerHTML = `
-              <a-cylinder position="-2.5 1.5 -2.5" radius="0.1" height="3" color="#3E2723"></a-cylinder>
-              <a-cylinder position="2.5 1.5 -2.5" radius="0.1" height="3" color="#3E2723"></a-cylinder>
-              <a-cylinder position="-2.5 1.5 2.5" radius="0.1" height="3" color="#3E2723"></a-cylinder>
-              <a-cylinder position="2.5 1.5 2.5" radius="0.1" height="3" color="#3E2723"></a-cylinder>
-              <a-box position="0 3.5 0" width="6" height="1.5" depth="6" color="#5D4037" shadow></a-box>
-              <a-cone position="0 5.5 0" radius-bottom="4.5" height="2.5" color="#4E342E" rotation="0 45 0" shadow></a-cone>
-            `;
+  <a-gltf-model src="#model-thai-house" scale="1 1 1" shadow></a-gltf-model>
+`;
                         sceneEl.appendChild(house);
                     }
 
-                    // สร้าง NPC 3 ตัว พร้อมผูกระบบพูดคุย
+                    // สร้าง NPC 3 ตัว (แก้บัคคนลอยแล้ว โดยให้แกน Y ของตัว Parent เริ่มที่ 0)
                     const npcPositions = [
                         { x: -3, z: -15 },
                         { x: 4, z: -25 },
                         { x: -5, z: -35 },
                     ];
-                    const npcColors = ["#8B0000", "#FF69B4", "#4682B4"]; // แดง, ชมพู, น้ำเงิน
+                    const npcColors = ["#8B0000", "#FF69B4", "#4682B4"];
 
                     for (let i = 0; i < 3; i++) {
                         let npc = document.createElement("a-entity");
                         npc.setAttribute(
                             "position",
-                            `${npcPositions[i].x} 1 ${npcPositions[i].z}`,
-                        );
-                        npc.setAttribute("npc-interact", `id: ${i}`); // ผูก ID สำหรับพูดคุย
-                        npc.classList.add("clickable"); // ให้เมาส์รู้ว่าคลิกได้
+                            `${npcPositions[i].x} 0 ${npcPositions[i].z}`,
+                        ); // Y เป็น 0 ติดพื้น
+                        npc.setAttribute("npc-interact", `id: ${i}`);
+                        npc.classList.add("clickable");
 
+                        // ปรับตำแหน่งชิ้นส่วนให้ซ้อนกันพอดี (ตัวสูง 1.6 เริ่มที่ 0.8 / หัวเริ่มที่ 1.8)
                         npc.innerHTML = `
-              <a-cylinder radius="0.4" height="1.6" color="${npcColors[i]}" shadow></a-cylinder>
-              <a-sphere position="0 1.2 0" radius="0.35" color="#FFDEAD" shadow></a-sphere>
-              <a-text value="Click to Talk" position="0 1.8 0" align="center" color="#FFF" scale="0.8 0.8 0.8"></a-text>
+              <a-cylinder position="0 0.8 0" radius="0.4" height="1.6" color="${npcColors[i]}" shadow></a-cylinder>
+              <a-sphere position="0 1.8 0" radius="0.35" color="#FFDEAD" shadow></a-sphere>
+              <a-text value="Click to Talk" position="0 2.5 0" align="center" color="#FFF" scale="0.8 0.8 0.8"></a-text>
             `;
 
-                        // ทำให้ NPC เดินไปมาเบาๆ
+                        // แอนิเมชันการเดิน แกน Y คงที่ที่ 0
                         npc.setAttribute(
                             "animation",
-                            `property: position; to: ${npcPositions[i].x + 2} 1 ${npcPositions[i].z}; dur: ${3000 + i * 1000}; loop: true; dir: alternate`,
+                            `property: position; to: ${npcPositions[i].x + 2} 0 ${npcPositions[i].z}; dur: ${3000 + i * 1000}; loop: true; dir: alternate`,
                         );
                         sceneEl.appendChild(npc);
                     }
-                },
-            });
-
-            // ==========================================
-            // 3. ระบบข้ามเวลา (Time Warp Core)
-            // ==========================================
-            AFRAME.registerComponent("time-warp", {
-                init: function () {
-                    let isPast = false;
-                    let el = this.el;
-                    let env = document.querySelector("#world-env");
-                    let pastGroup = document.querySelector("#past-life-group");
-                    let chedi = document.querySelector("#chedi-base");
-
-                    el.addEventListener("click", function () {
-                        isPast = !isPast;
-                        if (isPast) {
-                            env.setAttribute("environment", "preset: forest");
-                            chedi.setAttribute(
-                                "material",
-                                "color: #FFD700; roughness: 0.2",
-                            );
-                            pastGroup.setAttribute("visible", "true");
-                            pastGroup.classList.add("active-era");
-                        } else {
-                            env.setAttribute("environment", "preset: yavapai");
-                            chedi.setAttribute(
-                                "material",
-                                "color: #6B4226; roughness: 1.0",
-                            );
-                            pastGroup.setAttribute("visible", "false");
-                            pastGroup.classList.remove("active-era");
-                            closeDialogue(); // ปิดหน้าต่างคุยถ้าเผลอวาร์ปกลับ
-                        }
-                    });
                 },
             });
         </script>
@@ -212,20 +151,26 @@
         <a-scene
             shadow="type: pcfsoft"
             cursor="rayOrigin: mouse"
-            raycaster="objects: .clickable, .time-orb"
+            raycaster="objects: .clickable"
         >
+            <a-assets>
+                <a-asset-item
+                    id="model-thai-house"
+                    src="/models/isan_thai_house_hernkeay/scene.gltf"
+                ></a-asset-item>
+            </a-assets>
+
             <a-entity
                 id="world-env"
-                environment="preset: yavapai; skyType: atmosphere; shadow: true"
+                environment="preset: forest; skyType: atmosphere; shadow: true"
             ></a-entity>
 
             <a-entity position="0 0 -50">
                 <a-cylinder
-                    id="chedi-base"
                     position="0 10 0"
                     radius="12"
                     height="20"
-                    material="color: #6B4226"
+                    material="color: #FFD700; roughness: 0.2; metalness: 0.8"
                     shadow
                 ></a-cylinder>
                 <a-cone
@@ -233,30 +178,12 @@
                     radius-bottom="12"
                     radius-top="0"
                     height="30"
-                    material="color: #6B4226"
+                    material="color: #DAA520; roughness: 0.2; metalness: 0.8"
                     shadow
                 ></a-cone>
             </a-entity>
 
-            <a-entity
-                id="past-life-group"
-                visible="false"
-                village-generator
-            ></a-entity>
-
-            <a-sphere
-                class="time-orb clickable"
-                time-warp
-                position="0 1.5 -3"
-                radius="0.3"
-                material="color: #00FFFF; emissive: #00FFFF; emissiveIntensity: 2"
-                animation="property: position; to: 0 1.7 -3; dir: alternate; dur: 2000; loop: true"
-            ></a-sphere>
-            <a-text
-                value="Rewind Time"
-                position="-0.8 2.5 -3"
-                color="#FFF"
-            ></a-text>
+            <a-entity id="past-life-group" village-generator></a-entity>
 
             <a-camera position="0 1.6 0" wasd-controls="acceleration: 150">
                 <a-cursor color="#FFF"></a-cursor>
