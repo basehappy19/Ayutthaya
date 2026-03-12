@@ -2,148 +2,438 @@
 <html>
     <head>
         <meta charset="utf-8" />
-        <title>Ayutthaya: The Time Weaver - Masterpiece</title>
+        <title>The Ayutthaya Time Weaver</title>
         <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
         <script src="https://unpkg.com/aframe-environment-component@1.3.3/dist/aframe-environment-component.min.js"></script>
 
         <style>
-            body { font-family: "Tahoma", sans-serif; user-select: none; }
-            
+            body {
+                font-family: "Tahoma", sans-serif;
+                user-select: none;
+            }
+
             /* 🌟 ระบบหน้าจอเริ่มเกม (Start Screen) */
             #start-screen {
-                position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
                 background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-                z-index: 9999; display: flex; flex-direction: column;
-                justify-content: center; align-items: center; color: white; text-align: center;
+                z-index: 9999;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                color: white;
+                text-align: center;
                 transition: opacity 1s ease-out;
             }
-            .title-game { font-size: 3.5em; color: #FFD700; margin-bottom: 10px; text-shadow: 0px 0px 20px #DAA520; }
-            .subtitle { font-size: 1.5em; margin-bottom: 40px; color: #E0FFFF; }
-            .start-btn {
-                padding: 15px 50px; font-size: 1.5em; background: #FFD700; color: #000;
-                border: none; border-radius: 50px; cursor: pointer; font-weight: bold;
-                box-shadow: 0 0 20px #FFD700; transition: 0.3s;
+            .title-game {
+                font-size: 3.5em;
+                color: #ffd700;
+                margin-bottom: 10px;
+                text-shadow: 0px 0px 20px #daa520;
             }
-            .start-btn:hover { transform: scale(1.1); background: #FFF; box-shadow: 0 0 30px #FFF; }
+            .subtitle {
+                font-size: 1.5em;
+                margin-bottom: 40px;
+                color: #e0ffff;
+            }
+
+            .start-btn {
+                padding: 15px 50px;
+                font-size: 1.5em;
+                background: #555;
+                color: #ccc;
+                border: none;
+                border-radius: 50px;
+                cursor: not-allowed;
+                font-weight: bold;
+                transition: 0.3s;
+            }
+            /* ปุ่มเมื่อโหลดเสร็จ */
+            .start-btn.ready {
+                background: #ffd700;
+                color: #000;
+                cursor: pointer;
+                animation: pulse-btn 2s infinite;
+            }
+            .start-btn.ready:hover {
+                transform: scale(1.1);
+                box-shadow: 0 0 30px #fff;
+            }
+            @keyframes pulse-btn {
+                0% {
+                    transform: scale(1);
+                    box-shadow: 0 0 20px #ffd700;
+                }
+                50% {
+                    transform: scale(1.05);
+                    box-shadow: 0 0 40px #fff;
+                }
+                100% {
+                    transform: scale(1);
+                    box-shadow: 0 0 20px #ffd700;
+                }
+            }
 
             /* 🌟 กล่องพูดคุย และ กล่องข้อมูล */
             .overlay-box {
-                display: none; position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%);
-                width: 80%; max-width: 600px; background: rgba(0, 0, 0, 0.85); border: 2px solid #d4af37;
-                color: white; padding: 20px; border-radius: 10px; z-index: 999; text-align: center; box-shadow: 0px 0px 15px #ffd700;
-                max-height: 80vh; overflow-y: auto; /* เพิ่มเพื่อไม่ให้กล่องล้นจอกรณีรูปใหญ่ */
+                display: none;
+                position: absolute;
+                bottom: 10%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 80%;
+                max-width: 600px;
+                background: rgba(0, 0, 0, 0.85);
+                border: 2px solid #d4af37;
+                color: white;
+                padding: 20px;
+                border-radius: 10px;
+                z-index: 999;
+                text-align: center;
+                box-shadow: 0px 0px 15px #ffd700;
+                max-height: 80vh;
+                overflow-y: auto;
             }
-            .box-title { color: #ffd700; font-weight: bold; font-size: 1.3em; margin-bottom: 10px; }
-            .box-desc { font-size: 1.1em; line-height: 1.5; }
-            .close-btn { 
-                margin-top: 15px; padding: 10px 20px; background: #d4af37; color: black; 
-                border: none; cursor: pointer; font-weight: bold; border-radius: 5px; 
+            .box-title {
+                color: #ffd700;
+                font-weight: bold;
+                font-size: 1.3em;
+                margin-bottom: 10px;
+            }
+            .box-desc {
+                font-size: 1.1em;
+                line-height: 1.5;
+            }
+            .close-btn {
+                margin-top: 15px;
+                padding: 10px 20px;
+                background: #d4af37;
+                color: black;
+                border: none;
+                cursor: pointer;
+                font-weight: bold;
+                border-radius: 5px;
             }
 
             #quest-hud {
-                position: absolute; top: 20px; right: 20px; background: rgba(0, 0, 0, 0.7);
-                border: 2px solid #00FFFF; color: white; padding: 10px 20px;
-                border-radius: 8px; z-index: 998; font-size: 1.2em; box-shadow: 0px 0px 10px #00FFFF;
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                background: rgba(0, 0, 0, 0.7);
+                border: 2px solid #00ffff;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 8px;
+                z-index: 998;
+                font-size: 1.2em;
+                box-shadow: 0px 0px 10px #00ffff;
             }
 
             /* 🌟 ระบบคลังความรู้ (Inventory System) */
             #inventory-btn {
-                position: absolute; bottom: 20px; right: 20px; padding: 15px 20px;
-                background: #8B4513; color: white; border: 2px solid #FFD700; border-radius: 50px;
-                font-size: 1.2em; font-weight: bold; cursor: pointer; z-index: 998; box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+                position: absolute;
+                bottom: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: #8b4513;
+                color: white;
+                border: 2px solid #ffd700;
+                border-radius: 50px;
+                font-size: 1.2em;
+                font-weight: bold;
+                cursor: pointer;
+                z-index: 998;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
             }
-            #inventory-btn:hover { background: #A0522D; transform: scale(1.05); }
+            #inventory-btn:hover {
+                background: #a0522d;
+                transform: scale(1.05);
+            }
 
             #inventory-menu {
-                display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-                width: 80%; max-width: 500px; background: rgba(30, 20, 10, 0.95); border: 3px solid #FFD700;
-                color: white; padding: 30px; border-radius: 15px; z-index: 1000; text-align: center; box-shadow: 0px 0px 30px #FFD700;
+                display: none;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 80%;
+                max-width: 500px;
+                background: rgba(30, 20, 10, 0.95);
+                border: 3px solid #ffd700;
+                color: white;
+                padding: 30px;
+                border-radius: 15px;
+                z-index: 1000;
+                text-align: center;
+                box-shadow: 0px 0px 30px #ffd700;
             }
             .inv-item-btn {
-                display: block; width: 100%; margin: 10px 0; padding: 15px; font-size: 1.2em;
-                background: #444; color: #888; border: 2px solid #666; border-radius: 8px; cursor: not-allowed;
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+                padding: 15px;
+                font-size: 1.2em;
+                background: #444;
+                color: #888;
+                border: 2px solid #666;
+                border-radius: 8px;
+                cursor: not-allowed;
             }
-            .inv-item-btn.unlocked { background: #2E8B57; color: white; border-color: #00FF00; cursor: pointer; font-weight: bold; }
-            .inv-item-btn.unlocked:hover { background: #3CB371; transform: scale(1.02); }
+            .inv-item-btn.unlocked {
+                background: #2e8b57;
+                color: white;
+                border-color: #00ff00;
+                cursor: pointer;
+                font-weight: bold;
+            }
+            .inv-item-btn.unlocked:hover {
+                background: #3cb371;
+                transform: scale(1.02);
+            }
 
             #inspect-ui {
-                display: none; position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
-                width: 80%; max-width: 600px; background: rgba(0, 0, 0, 0.8); border: 2px solid #00FFFF;
-                color: white; padding: 20px; border-radius: 10px; z-index: 1001; text-align: center; box-shadow: 0px 0px 20px #00FFFF;
+                display: none;
+                position: absolute;
+                top: 10%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 80%;
+                max-width: 600px;
+                background: rgba(0, 0, 0, 0.8);
+                border: 2px solid #00ffff;
+                color: white;
+                padding: 20px;
+                border-radius: 10px;
+                z-index: 1001;
+                text-align: center;
+                box-shadow: 0px 0px 20px #00ffff;
             }
-            #inspect-bg { display: none; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); z-index: 1000; }
+            #inspect-bg {
+                display: none;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.7);
+                z-index: 1000;
+            }
 
             /* 🗺️ ระบบแผนที่นำทาง (Minimap HUD) */
             #minimap-container {
-                position: absolute; top: 20px; left: 20px; width: 160px; height: 160px;
-                background: rgba(0, 20, 10, 0.6); border: 3px solid #00FFFF; border-radius: 50%;
-                z-index: 998; overflow: hidden; box-shadow: 0 0 15px #00FFFF;
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                width: 160px;
+                height: 160px;
+                background: rgba(0, 20, 10, 0.6);
+                border: 3px solid #00ffff;
+                border-radius: 50%;
+                z-index: 998;
+                overflow: hidden;
+                box-shadow: 0 0 15px #00ffff;
             }
-            #minimap-container::before { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: rgba(0, 255, 255, 0.2); }
-            #minimap-container::after { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 100%; background: rgba(0, 255, 255, 0.2); }
-            
-            .minimap-marker { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; }
-            #player-marker { background: #00FF00; z-index: 10; width: 12px; height: 12px; box-shadow: 0 0 8px #00FF00; }
-            .npc-marker { background: #FFD700; width: 6px; height: 6px; z-index: 5;}
-            .quest-marker { background: #00FFFF; width: 10px; height: 10px; box-shadow: 0 0 5px #00FFFF; animation: blink 1s infinite alternate; z-index: 6;}
-            .temple-marker { background: #DAA520; width: 16px; height: 16px; border-radius: 3px; z-index: 4;}
-            
-            @keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
+            #minimap-container::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 0;
+                width: 100%;
+                height: 1px;
+                background: rgba(0, 255, 255, 0.2);
+            }
+            #minimap-container::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 50%;
+                width: 1px;
+                height: 100%;
+                background: rgba(0, 255, 255, 0.2);
+            }
+
+            .minimap-marker {
+                position: absolute;
+                transform: translate(-50%, -50%);
+                border-radius: 50%;
+            }
+            #player-marker {
+                background: #00ff00;
+                z-index: 10;
+                width: 12px;
+                height: 12px;
+                box-shadow: 0 0 8px #00ff00;
+            }
+            .npc-marker {
+                background: #ffd700;
+                width: 6px;
+                height: 6px;
+                z-index: 5;
+            }
+            .quest-marker {
+                background: #00ffff;
+                width: 10px;
+                height: 10px;
+                box-shadow: 0 0 5px #00ffff;
+                animation: blink 1s infinite alternate;
+                z-index: 6;
+            }
+            .temple-marker {
+                background: #daa520;
+                width: 16px;
+                height: 16px;
+                border-radius: 3px;
+                z-index: 4;
+            }
+            @keyframes blink {
+                from {
+                    opacity: 1;
+                }
+                to {
+                    opacity: 0.3;
+                }
+            }
         </style>
 
         <script>
-            // ฐานข้อมูลไอเทม
-            const itemDB = {
-                'garland': { name: 'พวงมาลัยดอกไม้', desc: 'งานฝีมือประณีตของสตรีชาววัง ใช้สำหรับบูชาพระหรือประดับตกแต่ง', modelUrl: '#model-garland', scale: '2 2 2' },
-                'steamer': { name: 'หวดนึ่งข้าว', desc: 'ภูมิปัญญาชาวบ้านในการทำอาหาร สะท้อนถึงวิถีชีวิตเกษตรกรรม', modelUrl: '#model-steamer', scale: '0.015 0.015 0.015' },
-                'pillow': { name: 'หมอนสามเหลี่ยม', desc: 'ของใช้ในครัวเรือนที่มีเอกลักษณ์ มักทอด้วยผ้าขิด', modelUrl: '#model-pillow', scale: '4 4 4' }
-            };
-            let inventory = { garland: false, steamer: false, pillow: false };
-            let collectedCount = 0; const totalItems = 3;
+            // 🌟 1. ตรวจจับการโหลดโมเดล (Preloader System)
+            document.addEventListener("DOMContentLoaded", () => {
+                let startBtn = document.getElementById("btn-enter");
+                let assets = document.querySelector("a-assets");
 
-            // 🌟 1. ระบบคำนวณตำแหน่งลงแผนที่เรดาร์
-            const mapScale = 1.333;
-            function getMapPos(x, z) {
-                return { left: (x * mapScale) + 80, top: ((z + 40) * mapScale) + 80 }; 
-            }
+                // เมื่อโหลดเสร็จให้ปลดล็อกปุ่ม
+                assets.addEventListener("loaded", () => {
+                    startBtn.disabled = false;
+                    startBtn.innerText = "เข้าสู่ Metaverse";
+                    startBtn.classList.add("ready");
+                });
 
-            // 🌟 2. อัปเดตจุดสีเขียว (Player) ตามการเดิน
-            AFRAME.registerComponent('minimap-player', {
-                tick: function () {
-                    let pos = this.el.object3D.position;
-                    let mPos = getMapPos(pos.x, pos.z);
-                    let marker = document.getElementById('player-marker');
-                    if(marker) {
-                        marker.style.left = mPos.left + 'px';
-                        marker.style.top = mPos.top + 'px';
-                    }
+                // กรณีเบราว์เซอร์แคชไว้และโหลดเสร็จก่อน Script วิ่ง
+                if (assets.hasLoaded) {
+                    startBtn.disabled = false;
+                    startBtn.innerText = "เข้าสู่ Metaverse";
+                    startBtn.classList.add("ready");
                 }
             });
 
-            // 🌟 3. วางจุด NPC และ สิ่งของต่างๆ บนเรดาร์แบบอัตโนมัติ
-            AFRAME.registerComponent('minimap-dot', {
-                schema: { type: { type: 'string', default: 'npc' } },
+            // ฐานข้อมูลไอเทม
+            const itemDB = {
+                garland: {
+                    name: "พวงมาลัยดอกไม้",
+                    desc: "งานฝีมือประณีตของสตรีชาววัง ใช้สำหรับบูชาพระหรือประดับตกแต่ง",
+                    modelUrl: "#model-garland",
+                    scale: "2 2 2",
+                },
+                steamer: {
+                    name: "หวดนึ่งข้าว",
+                    desc: "ภูมิปัญญาชาวบ้านในการทำอาหาร สะท้อนถึงวิถีชีวิตเกษตรกรรม",
+                    modelUrl: "#model-steamer",
+                    scale: "0.015 0.015 0.015",
+                },
+                pillow: {
+                    name: "หมอนสามเหลี่ยม",
+                    desc: "ของใช้ในครัวเรือนที่มีเอกลักษณ์ มักทอด้วยผ้าขิด",
+                    modelUrl: "#model-pillow",
+                    scale: "4 4 4",
+                },
+            };
+            let inventory = { garland: false, steamer: false, pillow: false };
+            let collectedCount = 0;
+            const totalItems = 3;
+
+            // 🌟 2. ระบบคำนวณตำแหน่งลงแผนที่เรดาร์
+            const mapScale = 1.333;
+            function getMapPos(x, z) {
+                return {
+                    left: x * mapScale + 80,
+                    top: (z + 40) * mapScale + 80,
+                };
+            }
+
+            AFRAME.registerComponent("minimap-player", {
+                tick: function () {
+                    let pos = this.el.object3D.position;
+                    let mPos = getMapPos(pos.x, pos.z);
+                    let marker = document.getElementById("player-marker");
+                    if (marker) {
+                        marker.style.left = mPos.left + "px";
+                        marker.style.top = mPos.top + "px";
+                    }
+                },
+            });
+
+            AFRAME.registerComponent("minimap-dot", {
+                schema: { type: { type: "string", default: "npc" } },
                 init: function () {
-                    let pos = this.el.getAttribute('position');
-                    let dot = document.createElement('div');
+                    let pos = this.el.getAttribute("position");
+                    let dot = document.createElement("div");
                     dot.className = `minimap-marker ${this.data.type}-marker`;
                     let mPos = getMapPos(pos.x, pos.z);
-                    dot.style.left = mPos.left + 'px';
-                    dot.style.top = mPos.top + 'px';
-                    
-                    if (this.el.hasAttribute('quest-item')) {
-                        dot.id = 'minimap-quest-' + this.el.getAttribute('quest-item').type;
+                    dot.style.left = mPos.left + "px";
+                    dot.style.top = mPos.top + "px";
+
+                    if (this.el.hasAttribute("quest-item")) {
+                        dot.id =
+                            "minimap-quest-" +
+                            this.el.getAttribute("quest-item").type;
                     }
-                    document.getElementById('minimap-container').appendChild(dot);
-                }
+                    document
+                        .getElementById("minimap-container")
+                        .appendChild(dot);
+                },
             });
 
             function enterMetaverse() {
                 const startScreen = document.getElementById("start-screen");
                 startScreen.style.opacity = "0";
-                setTimeout(() => { startScreen.style.display = "none"; }, 1000);
-                document.querySelectorAll('a-sound').forEach(function(s) { if(s.components.sound) s.components.sound.playSound(); });
+                setTimeout(() => {
+                    startScreen.style.display = "none";
+                }, 1000);
+                document.querySelectorAll("a-sound").forEach(function (s) {
+                    if (s.components.sound) s.components.sound.playSound();
+                });
             }
+
+            // 🌟 3. ระบบสุ่มตำแหน่งเกิดของเควสต์ไอเทม (Random Spawner)
+            AFRAME.registerComponent("item-spawner", {
+                init: function () {
+                    let sceneEl = this.el;
+                    const itemsToSpawn = ["garland", "steamer", "pillow"];
+
+                    itemsToSpawn.forEach((itemType) => {
+                        // สุ่มแกน X ซ้ายขวา, สุ่มแกน Z ให้กระจายรอบๆ วัด
+                        let randX = Math.random() * 40 - 20;
+                        let randZ = Math.random() * -30 - 10;
+
+                        let itemEl = document.createElement("a-entity");
+                        itemEl.setAttribute("position", `${randX} 1 ${randZ}`);
+                        itemEl.setAttribute("class", "clickable");
+                        itemEl.setAttribute("quest-item", `type: ${itemType}`);
+                        itemEl.setAttribute("minimap-dot", "type: quest");
+
+                        // แอนิเมชันหมุนและลอย
+                        itemEl.setAttribute(
+                            "animation",
+                            "property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear",
+                        );
+                        itemEl.setAttribute(
+                            "animation__float",
+                            `property: position; dir: alternate; to: ${randX} 1.5 ${randZ}; loop: true; dur: 1500; easing: easeInOutSine`,
+                        );
+
+                        itemEl.innerHTML = `
+                            <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
+                            <a-text value="${itemDB[itemType].name}" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
+                            <a-gltf-model src="${itemDB[itemType].modelUrl}" scale="${itemDB[itemType].scale}"></a-gltf-model>
+                        `;
+                        sceneEl.appendChild(itemEl);
+                    });
+                },
+            });
 
             // ระบบการเก็บของ (Quest Item)
             AFRAME.registerComponent("quest-item", {
@@ -155,7 +445,8 @@
 
                         inventory[itemType] = true;
                         collectedCount++;
-                        document.getElementById("quest-progress").innerText = `${collectedCount}/${totalItems}`;
+                        document.getElementById("quest-progress").innerText =
+                            `${collectedCount}/${totalItems}`;
 
                         let btn = document.getElementById(`btn-${itemType}`);
                         btn.classList.add("unlocked");
@@ -163,77 +454,189 @@
 
                         this.el.setAttribute("visible", "false");
                         this.el.classList.remove("clickable");
-                        
-                        // ซ่อนจุดสีฟ้าบน Minimap
-                        let mapDot = document.getElementById(`minimap-quest-${itemType}`);
-                        if(mapDot) mapDot.style.display = "none";
 
-                        // เมื่อเก็บครบ 3 ชิ้น ให้โชว์ป๊อปอัปแจกชุดไทย
+                        let mapDot = document.getElementById(
+                            `minimap-quest-${itemType}`,
+                        );
+                        if (mapDot) mapDot.style.display = "none";
+
                         if (collectedCount >= totalItems) {
-                            setTimeout(() => { document.getElementById("box-quest-complete").style.display = "block"; }, 1000);
+                            // ซ่อนกล่องมุมขวาบน
+                            document.getElementById("quest-hud").style.display =
+                                "none";
+                            // โชว์กล่องรางวัล
+                            setTimeout(() => {
+                                document.getElementById(
+                                    "box-quest-complete",
+                                ).style.display = "block";
+                            }, 1000);
                         }
                     });
                 },
             });
 
+            // 🌟 4. สุ่มสร้างหมู่บ้าน แผงลอย และชาวบ้านเดินไปมา
+            AFRAME.registerComponent("village-generator", {
+                init: function () {
+                    let sceneEl = this.el;
+
+                    // สร้างบ้าน 10 หลัง แบบสุ่มหันหน้าสุ่มขนาด
+                    for (let i = 0; i < 10; i++) {
+                        let zPos = -10 - Math.random() * 50;
+                        let xPos =
+                            (Math.random() > 0.5 ? 1 : -1) *
+                            (15 + Math.random() * 10);
+                        let rotY =
+                            (xPos > 0 ? -90 : 90) + (Math.random() * 30 - 15);
+                        let scale = 0.8 + Math.random() * 0.4;
+
+                        let house = document.createElement("a-entity");
+                        house.setAttribute("position", `${xPos} 0 ${zPos}`);
+                        house.setAttribute("rotation", `0 ${rotY} 0`);
+                        house.innerHTML = `<a-gltf-model src="#model-thai-house" scale="${scale} ${scale} ${scale}" shadow></a-gltf-model>`;
+                        sceneEl.appendChild(house);
+                    }
+
+                    // สร้างแผงลอยตลาด 5 ร้าน
+                    for (let i = 0; i < 5; i++) {
+                        let zPos = -15 - Math.random() * 30;
+                        let xPos = Math.random() * 16 - 8;
+                        let stall = document.createElement("a-entity");
+                        stall.setAttribute("position", `${xPos} 0 ${zPos}`);
+                        stall.innerHTML = `
+                            <a-box position="0 0.5 0" width="2" height="1" depth="1" color="#5C4033" shadow></a-box>
+                            <a-cylinder position="-0.9 1.5 -0.4" radius="0.05" height="2" color="#3E2723"></a-cylinder>
+                            <a-cylinder position="0.9 1.5 -0.4" radius="0.05" height="2" color="#3E2723"></a-cylinder>
+                            <a-plane position="0 2.5 0" rotation="-70 0 0" width="2.2" height="1.5" color="#D2B48C" shadow></a-plane>
+                        `;
+                        sceneEl.appendChild(stall);
+                    }
+
+                    // สร้างชาวบ้าน (Random NPC AI) 8 ตัว เดินสุ่มรอบๆ
+                    const npcColors = [
+                        "#8B0000",
+                        "#FF69B4",
+                        "#4682B4",
+                        "#2E8B57",
+                        "#DAA520",
+                        "#800080",
+                    ];
+                    const npcNames = [
+                        "ชาวบ้าน",
+                        "แม่ค้า",
+                        "เด็กวัด",
+                        "นักเดินทาง",
+                    ];
+                    for (let i = 0; i < 8; i++) {
+                        let xPos = Math.random() * 30 - 15;
+                        let zPos = -10 - Math.random() * 40;
+                        let color =
+                            npcColors[
+                                Math.floor(Math.random() * npcColors.length)
+                            ];
+                        let name =
+                            npcNames[
+                                Math.floor(Math.random() * npcNames.length)
+                            ];
+
+                        let npc = document.createElement("a-entity");
+                        npc.setAttribute("position", `${xPos} 0 ${zPos}`);
+                        npc.setAttribute("minimap-dot", "type: npc");
+                        npc.setAttribute(
+                            "npc-interact",
+                            `name: ${name}; text: ข้ากำลังยุ่งอยู่กับงานในตลาด ไว้ค่อยคุยกันเถิด`,
+                        );
+                        npc.classList.add("clickable");
+
+                        npc.innerHTML = `
+                            <a-cylinder position="0 0.8 0" radius="0.35" height="1.6" color="${color}" shadow></a-cylinder>
+                            <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
+                            <a-text value="${name}" position="0 2.4 0" align="center" color="#FFF" scale="0.6 0.6 0.6"></a-text>
+                        `;
+
+                        let destX = xPos + (Math.random() * 10 - 5);
+                        let destZ = zPos + (Math.random() * 10 - 5);
+                        npc.setAttribute(
+                            "animation",
+                            `property: position; to: ${destX} 0 ${destZ}; dur: ${4000 + Math.random() * 2000}; loop: true; dir: alternate; easing: linear`,
+                        );
+
+                        sceneEl.appendChild(npc);
+                    }
+                },
+            });
+
+            // UI Functions
             function toggleInventory() {
                 let menu = document.getElementById("inventory-menu");
-                menu.style.display = (menu.style.display === "block") ? "none" : "block";
+                menu.style.display =
+                    menu.style.display === "block" ? "none" : "block";
             }
             function inspectItem(itemType) {
                 if (!inventory[itemType]) return;
-                document.getElementById("inventory-menu").style.display = "none";
+                document.getElementById("inventory-menu").style.display =
+                    "none";
                 document.getElementById("inspect-bg").style.display = "block";
                 document.getElementById("inspect-ui").style.display = "block";
-                document.getElementById("inspect-title").innerText = itemDB[itemType].name;
-                document.getElementById("inspect-desc").innerText = itemDB[itemType].desc;
+                document.getElementById("inspect-title").innerText =
+                    itemDB[itemType].name;
+                document.getElementById("inspect-desc").innerText =
+                    itemDB[itemType].desc;
 
                 let inspectModel = document.getElementById("inspect-model");
-                inspectModel.setAttribute("gltf-model", itemDB[itemType].modelUrl);
+                inspectModel.setAttribute(
+                    "gltf-model",
+                    itemDB[itemType].modelUrl,
+                );
                 inspectModel.setAttribute("scale", itemDB[itemType].scale);
                 inspectModel.setAttribute("visible", "true");
             }
             function closeInspect() {
                 document.getElementById("inspect-bg").style.display = "none";
                 document.getElementById("inspect-ui").style.display = "none";
-                document.getElementById("inspect-model").setAttribute("visible", "false");
+                document
+                    .getElementById("inspect-model")
+                    .setAttribute("visible", "false");
             }
 
-            function closeUI(id) { document.getElementById(id).style.display = "none"; }
+            function closeUI(id) {
+                document.getElementById(id).style.display = "none";
+            }
             function showDialogue(name, text) {
                 document.getElementById("npc-name").innerText = name;
                 document.getElementById("npc-text").innerText = text;
                 document.getElementById("box-dialogue").style.display = "block";
             }
             AFRAME.registerComponent("npc-interact", {
-                schema: { name: {type: 'string'}, text: {type: 'string'} },
-                init: function () { this.el.addEventListener("click", () => showDialogue(this.data.name, this.data.text)); }
+                schema: { name: { type: "string" }, text: { type: "string" } },
+                init: function () {
+                    this.el.addEventListener("click", () =>
+                        showDialogue(this.data.name, this.data.text),
+                    );
+                },
             });
             AFRAME.registerComponent("info-interact", {
-                init: function () { this.el.addEventListener("click", () => document.getElementById("box-info").style.display = "block"); }
-            });
-
-            AFRAME.registerComponent("village-generator", {
                 init: function () {
-                    let sceneEl = this.el;
-                    for (let i = 0; i < 8; i++) {
-                        let house = document.createElement("a-entity");
-                        house.setAttribute("position", `${i % 2 === 0 ? 16 : -16} 0 ${-15 - i * 18}`);
-                        house.setAttribute("rotation", `0 ${i % 2 === 0 ? -90 : 90} 0`);
-                        house.innerHTML = `<a-gltf-model src="#model-thai-house" scale="1 1 1" shadow></a-gltf-model>`;
-                        sceneEl.appendChild(house);
-                    }
-                }
+                    this.el.addEventListener(
+                        "click",
+                        () =>
+                            (document.getElementById("box-info").style.display =
+                                "block"),
+                    );
+                },
             });
         </script>
     </head>
     <body>
-
         <div id="start-screen">
-            <h1 class="title-game">AYUTTHAYA: THE TIME WEAVER</h1>
+            <h1 class="title-game">THE AYUTTHAYA TIME WEAVER</h1>
             <p class="subtitle">ย้อนอดีต กู้คืนประวัติศาสตร์ในโลกเสมือนจริง</p>
-            <p style="margin-bottom: 20px; color: #aaa; font-size: 0.9em;">*กรุณาเปิดเสียงเพื่ออรรถรสในการรับชม*</p>
-            <button class="start-btn" onclick="enterMetaverse()">เข้าสู่ Metaverse</button>
+            <p style="margin-bottom: 20px; color: #aaa; font-size: 0.9em">
+                *กรุณาเปิดเสียงเพื่ออรรถรสในการรับชม*
+            </p>
+            <button id="btn-enter" class="start-btn" onclick="enterMetaverse()">
+                กำลังโหลดข้อมูล... (Loading assets)
+            </button>
         </div>
 
         <div id="minimap-container">
@@ -243,142 +646,436 @@
         <div id="box-dialogue" class="overlay-box">
             <div id="npc-name" class="box-title">NPC</div>
             <div id="npc-text" class="box-desc">...</div>
-            <button class="close-btn" onclick="closeUI('box-dialogue')">ปิดหน้าต่าง</button>
+            <button class="close-btn" onclick="closeUI('box-dialogue')">
+                ปิดหน้าต่าง
+            </button>
         </div>
 
         <div id="box-info" class="overlay-box">
             <div class="box-title">วัดพระศรีสรรเพชญ์</div>
-            <div class="box-desc">เป็นอดีตวัดหลวงประจำพระราชวังโบราณ อยุธยา สร้างขึ้นราวปี พ.ศ. 2035 <br>ความโดดเด่นคือเจดีย์ทรงลังกาสามองค์ที่ตั้งเรียงรายกันอย่างงดงามตระการตา</div>
-            <button class="close-btn" onclick="closeUI('box-info')">รับทราบข้อมูล</button>
+            <div class="box-desc">
+                เป็นอดีตวัดหลวงประจำพระราชวังโบราณ อยุธยา สร้างขึ้นราวปี พ.ศ.
+                2035
+                <br />ความโดดเด่นคือเจดีย์ทรงลังกาสามองค์ที่ตั้งเรียงรายกันอย่างงดงามตระการตา
+            </div>
+            <button class="close-btn" onclick="closeUI('box-info')">
+                รับทราบข้อมูล
+            </button>
         </div>
 
-        <div id="quest-hud">ภารกิจ: รวบรวมของใช้โบราณ <span id="quest-progress">0/3</span></div>
-
-        <div id="box-quest-complete" class="overlay-box" style="background: rgba(0, 40, 10, 0.95); border-color: #00FF00;">
-            <h2 style="color: #00FF00; margin-top: 0;">🎉 ภารกิจสำเร็จ! 🎉</h2>
-            <p style="font-size: 1.1em;">คุณรวบรวมของใช้ในวิถีชีวิตโบราณครบ 3 ชิ้นแล้ว<br>สามารถเปิดคลังความรู้เพื่อศึกษาประวัติศาสตร์เพิ่มเติมได้เลย</p>
-            
-            <hr style="border-color: #00FF00; margin: 15px 0; opacity: 0.5;">
-            
-            <h3 style="color: #FFD700; margin-bottom: 10px;">🎁 รางวัลพิเศษ: ปลดล็อก "ชุดไทยโบราณ" 🎁</h3>
-            
-            <img src="/rewards/thai-dress.png" alt="ชุดไทยโบราณ" style="max-width: 180px; border-radius: 10px; border: 2px solid #FFD700; box-shadow: 0 0 15px #FFD700;">
-            
-            <p style="color: #E0FFFF; font-size: 0.9em; margin-top: 10px;">สวมใส่ชุดนี้เพื่อเพิ่มอรรถรสในการท่องโลก Metaverse ของกรุงศรีอยุธยา!</p>
-            
-            <button class="close-btn" style="background: #00FF00; color: black; margin-top: 10px;" onclick="closeUI('box-quest-complete')">รับรางวัลและลุยต่อ</button>
+        <div id="quest-hud">
+            ภารกิจ: รวบรวมของใช้โบราณ <span id="quest-progress">0/3</span>
         </div>
 
-        <button id="inventory-btn" onclick="toggleInventory()">🎒 คลังความรู้</button>
+        <div
+            id="box-quest-complete"
+            class="overlay-box"
+            style="background: rgba(0, 40, 10, 0.95); border-color: #00ff00"
+        >
+            <h2 style="color: #00ff00; margin-top: 0">🎉 ภารกิจสำเร็จ! 🎉</h2>
+            <p style="font-size: 1.1em">
+                คุณรวบรวมของใช้ในวิถีชีวิตโบราณครบ 3 ชิ้นแล้ว<br />สามารถเปิดคลังความรู้เพื่อศึกษาประวัติศาสตร์เพิ่มเติมได้เลย
+            </p>
+            <hr style="border-color: #00ff00; margin: 15px 0; opacity: 0.5" />
+            <h3 style="color: #ffd700; margin-bottom: 10px">
+                🎁 รางวัลพิเศษ: ปลดล็อก "ชุดไทยโบราณ" 🎁
+            </h3>
+
+            <img
+                src="/rewards/thai-dress.png"
+                alt="ชุดไทยโบราณ"
+                onerror="this.src = 'images/thai_costume.jpg'"
+                style="
+                    max-width: 180px;
+                    border-radius: 10px;
+                    border: 2px solid #ffd700;
+                    box-shadow: 0 0 15px #ffd700;
+                "
+            />
+
+            <p style="color: #e0ffff; font-size: 0.9em; margin-top: 10px">
+                สวมใส่ชุดนี้เพื่อเพิ่มอรรถรสในการท่องโลก Metaverse
+                ของกรุงศรีอยุธยา!
+            </p>
+            <button
+                class="close-btn"
+                style="background: #00ff00; color: black; margin-top: 10px"
+                onclick="closeUI('box-quest-complete')"
+            >
+                รับรางวัลและลุยต่อ
+            </button>
+        </div>
+
+        <button id="inventory-btn" onclick="toggleInventory()">
+            🎒 คลังความรู้
+        </button>
 
         <div id="inventory-menu">
-            <h2 style="color: #FFD700; margin-top: 0;">คลังโบราณวัตถุ</h2>
+            <h2 style="color: #ffd700; margin-top: 0">คลังโบราณวัตถุ</h2>
             <p>คลิกที่สิ่งของเพื่อตรวจสอบข้อมูลประวัติศาสตร์</p>
-            <button id="btn-garland" class="inv-item-btn" onclick="inspectItem('garland')">🔒 พวงมาลัย (ยังไม่พบ)</button>
-            <button id="btn-steamer" class="inv-item-btn" onclick="inspectItem('steamer')">🔒 หวดนึ่งข้าว (ยังไม่พบ)</button>
-            <button id="btn-pillow" class="inv-item-btn" onclick="inspectItem('pillow')">🔒 หมอนสามเหลี่ยม (ยังไม่พบ)</button>
-            <button class="close-btn" onclick="toggleInventory()" style="margin-top: 20px;">ปิดกระเป๋า</button>
+            <button
+                id="btn-garland"
+                class="inv-item-btn"
+                onclick="inspectItem('garland')"
+            >
+                🔒 พวงมาลัย (ยังไม่พบ)
+            </button>
+            <button
+                id="btn-steamer"
+                class="inv-item-btn"
+                onclick="inspectItem('steamer')"
+            >
+                🔒 หวดนึ่งข้าว (ยังไม่พบ)
+            </button>
+            <button
+                id="btn-pillow"
+                class="inv-item-btn"
+                onclick="inspectItem('pillow')"
+            >
+                🔒 หมอนสามเหลี่ยม (ยังไม่พบ)
+            </button>
+            <button
+                class="close-btn"
+                onclick="toggleInventory()"
+                style="margin-top: 20px"
+            >
+                ปิดกระเป๋า
+            </button>
         </div>
 
         <div id="inspect-bg"></div>
         <div id="inspect-ui">
             <div id="inspect-title" class="box-title">ชื่อไอเทม</div>
-            <div id="inspect-desc" class="box-desc">คำอธิบายประวัติศาสตร์...</div>
-            <button class="close-btn" onclick="closeInspect()" style="background: #00FFFF;">กลับไปหน้าคลังความรู้</button>
+            <div id="inspect-desc" class="box-desc">
+                คำอธิบายประวัติศาสตร์...
+            </div>
+            <button
+                class="close-btn"
+                onclick="closeInspect()"
+                style="background: #00ffff"
+            >
+                กลับไปหน้าคลังความรู้
+            </button>
         </div>
 
-        <a-scene shadow="type: pcfsoft" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
-            
+        <a-scene
+            shadow="type: pcfsoft"
+            cursor="rayOrigin: mouse"
+            raycaster="objects: .clickable"
+            item-spawner
+        >
             <a-assets>
-                <a-asset-item id="model-thai-house" src="/models/isan_thai_house_hernkeay/scene.gltf"></a-asset-item>
-                <a-asset-item id="model-garland" src="/models/thailand_garland/scene.gltf"></a-asset-item>
-                <a-asset-item id="model-steamer" src="/models/thai_style_steamer/scene.gltf"></a-asset-item>
-                <a-asset-item id="model-pillow" src="/models/thai_triangle_pillow_scaniverse_lidar/scene.gltf"></a-asset-item>
-                
-                <audio id="sound-ambient" src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav" preload="auto"></audio>
-                <audio id="sound-river" src="/sounds/river.mp3" preload="auto"></audio>
-                <audio id="sound-horse" src="/sounds/horse.mp3" preload="auto"></audio>
-                <audio id="sound-talk" src="/sounds/people_talking.mp3" preload="auto"></audio>
+                <a-asset-item
+                    id="model-thai-house"
+                    src="/models/isan_thai_house_hernkeay/scene.gltf"
+                ></a-asset-item>
+                <a-asset-item
+                    id="model-garland"
+                    src="/models/thailand_garland/scene.gltf"
+                ></a-asset-item>
+                <a-asset-item
+                    id="model-steamer"
+                    src="/models/thai_style_steamer/scene.gltf"
+                ></a-asset-item>
+                <a-asset-item
+                    id="model-pillow"
+                    src="/models/thai_triangle_pillow_scaniverse_lidar/scene.gltf"
+                ></a-asset-item>
+
+                <audio
+                    id="sound-ambient"
+                    src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav"
+                    preload="auto"
+                ></audio>
+                <audio
+                    id="sound-river"
+                    src="/sounds/river.mp3"
+                    preload="auto"
+                ></audio>
+                <audio
+                    id="sound-horse"
+                    src="/sounds/horse.mp3"
+                    preload="auto"
+                ></audio>
+                <audio
+                    id="sound-talk"
+                    src="/sounds/people_talking.mp3"
+                    preload="auto"
+                ></audio>
             </a-assets>
 
-            <a-sound src="#sound-ambient" autoplay="true" loop="true" volume="0.3"></a-sound>
-            <a-entity id="world-env" environment="preset: forest; skyType: atmosphere; lighting: none; shadow: true"></a-entity>
+            <a-sound
+                src="#sound-ambient"
+                autoplay="true"
+                loop="true"
+                volume="0.3"
+                poolSize="2"
+            ></a-sound>
+            <a-entity
+                id="world-env"
+                environment="preset: forest; skyType: atmosphere; lighting: none; shadow: true"
+            ></a-entity>
             <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
-            <a-light type="directional" color="#fffff0" intensity="1.2" position="-1 5 2" castShadow="true"></a-light>
-            
+            <a-light
+                type="directional"
+                color="#fffff0"
+                intensity="1.2"
+                position="-1 5 2"
+                castShadow="true"
+            ></a-light>
+
             <a-entity position="0 0 -80" minimap-dot="type: temple">
-                <a-cylinder position="0 10 0" radius="15" height="20" material="color: #FFD700; roughness: 0.2; metalness: 0.8" shadow></a-cylinder>
-                <a-cone position="0 35 0" radius-bottom="15" radius-top="0" height="30" material="color: #DAA520; roughness: 0.2; metalness: 0.8" shadow></a-cone>
-                <a-entity class="clickable" info-interact position="0 1.5 16" animation="property: position; dir: alternate; to: 0 1.8 16; loop: true; dur: 2000; easing: easeInOutSine">
-                    <a-cylinder radius="0.8" height="3" material="color: #FFD700; transparent: true; opacity: 0.3; side: double"></a-cylinder>
-                    <a-light type="point" color="#FFD700" intensity="2" distance="5"></a-light>
-                    <a-text value="? ประวัติศาสตร์ ?" position="0 2 0" align="center" color="#FFFFFF" scale="1.5 1.5 1.5" animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear"></a-text>
+                <a-cylinder
+                    position="0 10 0"
+                    radius="15"
+                    height="20"
+                    material="color: #FFD700; roughness: 0.2; metalness: 0.8"
+                    shadow
+                ></a-cylinder>
+                <a-cone
+                    position="0 35 0"
+                    radius-bottom="15"
+                    radius-top="0"
+                    height="30"
+                    material="color: #DAA520; roughness: 0.2; metalness: 0.8"
+                    shadow
+                ></a-cone>
+                <a-entity
+                    class="clickable"
+                    info-interact
+                    position="0 1.5 16"
+                    animation="property: position; dir: alternate; to: 0 1.8 16; loop: true; dur: 2000; easing: easeInOutSine"
+                >
+                    <a-cylinder
+                        radius="0.8"
+                        height="3"
+                        material="color: #FFD700; transparent: true; opacity: 0.3; side: double"
+                    ></a-cylinder>
+                    <a-light
+                        type="point"
+                        color="#FFD700"
+                        intensity="2"
+                        distance="5"
+                    ></a-light>
+                    <a-text
+                        value="? ประวัติศาสตร์ ?"
+                        position="0 2 0"
+                        align="center"
+                        color="#FFFFFF"
+                        scale="1.5 1.5 1.5"
+                        animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear"
+                    ></a-text>
                 </a-entity>
             </a-entity>
 
             <a-entity id="past-life-group" village-generator></a-entity>
 
-            <a-entity position="8 0 -10" animation="property: position; to: 8 0 -60; dur: 12000; loop: true; dir: alternate; easing: linear">
-                <a-box position="0 1 0" width="0.8" height="0.8" depth="2" color="#5C4033" shadow></a-box>
-                <a-box position="0 1.6 -0.8" width="0.4" height="0.8" depth="0.5" color="#5C4033" rotation="-20 0 0" shadow></a-box>
-                <a-cylinder position="-0.3 0.4 0.8" radius="0.1" height="0.8" color="#3E2723" shadow></a-cylinder>
-                <a-cylinder position="0.3 0.4 0.8" radius="0.1" height="0.8" color="#3E2723" shadow></a-cylinder>
-                <a-cylinder position="-0.3 0.4 -0.8" radius="0.1" height="0.8" color="#3E2723" shadow></a-cylinder>
-                <a-cylinder position="0.3 0.4 -0.8" radius="0.1" height="0.8" color="#3E2723" shadow></a-cylinder>
-                <a-cylinder position="0 1.8 0.2" radius="0.3" height="1" color="#8A2BE2" shadow></a-cylinder>
-                <a-sphere position="0 2.5 0.2" radius="0.25" color="#FFDEAD" shadow></a-sphere>
-                <a-sound src="#sound-horse" autoplay="true" loop="true" volume="0.5" maxDistance="20" rolloffFactor="1"></a-sound>
+            <a-entity
+                position="8 0 -10"
+                animation="property: position; to: 8 0 -60; dur: 12000; loop: true; dir: alternate; easing: linear"
+            >
+                <a-box
+                    position="0 1 0"
+                    width="0.8"
+                    height="0.8"
+                    depth="2"
+                    color="#5C4033"
+                    shadow
+                ></a-box>
+                <a-box
+                    position="0 1.6 -0.8"
+                    width="0.4"
+                    height="0.8"
+                    depth="0.5"
+                    color="#5C4033"
+                    rotation="-20 0 0"
+                    shadow
+                ></a-box>
+                <a-cylinder
+                    position="-0.3 0.4 0.8"
+                    radius="0.1"
+                    height="0.8"
+                    color="#3E2723"
+                    shadow
+                ></a-cylinder>
+                <a-cylinder
+                    position="0.3 0.4 0.8"
+                    radius="0.1"
+                    height="0.8"
+                    color="#3E2723"
+                    shadow
+                ></a-cylinder>
+                <a-cylinder
+                    position="-0.3 0.4 -0.8"
+                    radius="0.1"
+                    height="0.8"
+                    color="#3E2723"
+                    shadow
+                ></a-cylinder>
+                <a-cylinder
+                    position="0.3 0.4 -0.8"
+                    radius="0.1"
+                    height="0.8"
+                    color="#3E2723"
+                    shadow
+                ></a-cylinder>
+                <a-cylinder
+                    position="0 1.8 0.2"
+                    radius="0.3"
+                    height="1"
+                    color="#8A2BE2"
+                    shadow
+                ></a-cylinder>
+                <a-sphere
+                    position="0 2.5 0.2"
+                    radius="0.25"
+                    color="#FFDEAD"
+                    shadow
+                ></a-sphere>
+                <a-sound
+                    src="#sound-horse"
+                    autoplay="true"
+                    loop="true"
+                    volume="0.5"
+                    maxDistance="20"
+                    rolloffFactor="1"
+                    poolSize="2"
+                ></a-sound>
             </a-entity>
 
-            <a-plane position="-25 0.1 -30" rotation="-90 0 0" width="15" height="100" material="color: #1E90FF; transparent: true; opacity: 0.8"></a-plane>
+            <a-plane
+                position="-25 0.1 -30"
+                rotation="-90 0 0"
+                width="15"
+                height="100"
+                material="color: #1E90FF; transparent: true; opacity: 0.8"
+            ></a-plane>
             <a-entity position="-17 0 -30" rotation="0 -90 0">
-                <a-cylinder position="0 0.8 0" radius="0.35" height="1.6" color="#228B22" shadow></a-cylinder>
-                <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
-                <a-cone position="0 2.2 0" radius-bottom="0.5" height="0.2" color="#DEB887" shadow></a-cone>
-                <a-cylinder position="0 1.2 -1.5" radius="0.02" height="3" color="#654321" rotation="60 0 0" shadow></a-cylinder>
-                <a-sound src="#sound-river" autoplay="true" loop="true" volume="0.9" maxDistance="15" rolloffFactor="1"></a-sound>
+                <a-cylinder
+                    position="0 0.8 0"
+                    radius="0.35"
+                    height="1.6"
+                    color="#228B22"
+                    shadow
+                ></a-cylinder>
+                <a-sphere
+                    position="0 1.8 0"
+                    radius="0.3"
+                    color="#FFDEAD"
+                    shadow
+                ></a-sphere>
+                <a-cone
+                    position="0 2.2 0"
+                    radius-bottom="0.5"
+                    height="0.2"
+                    color="#DEB887"
+                    shadow
+                ></a-cone>
+                <a-cylinder
+                    position="0 1.2 -1.5"
+                    radius="0.02"
+                    height="3"
+                    color="#654321"
+                    rotation="60 0 0"
+                    shadow
+                ></a-cylinder>
+                <a-sound
+                    src="#sound-river"
+                    autoplay="true"
+                    loop="true"
+                    volume="0.9"
+                    maxDistance="15"
+                    rolloffFactor="1"
+                    poolSize="2"
+                ></a-sound>
             </a-entity>
 
-            <a-entity position="-0.8 0 -20" rotation="0 90 0" minimap-dot="type: npc">
-                <a-entity class="clickable" npc-interact="name: แม่หญิงจันทร์; text: ตลาดป่าขนมวันนี้คึกคักมากเลยเจ้าค่ะ ฝั่งกระโน้นก็มีคนกำลังตกปลาในแม่น้ำด้วย">
-                    <a-cylinder position="0 0.8 0" radius="0.35" height="1.6" color="#FF8C00" shadow></a-cylinder>
-                    <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
+            <a-entity
+                position="-0.8 0 -20"
+                rotation="0 90 0"
+                minimap-dot="type: npc"
+            >
+                <a-entity
+                    class="clickable"
+                    npc-interact="name: แม่หญิงจันทร์; text: ตลาดป่าขนมวันนี้คึกคักมากเลยเจ้าค่ะ ฝั่งกระโน้นก็มีคนกำลังตกปลาในแม่น้ำด้วย"
+                >
+                    <a-cylinder
+                        position="0 0.8 0"
+                        radius="0.35"
+                        height="1.6"
+                        color="#FF8C00"
+                        shadow
+                    ></a-cylinder>
+                    <a-sphere
+                        position="0 1.8 0"
+                        radius="0.3"
+                        color="#FFDEAD"
+                        shadow
+                    ></a-sphere>
                 </a-entity>
             </a-entity>
-            <a-entity position="0.8 0 -20" rotation="0 -90 0" minimap-dot="type: npc">
-                <a-entity class="clickable" npc-interact="name: พ่อค้าชาวโปรตุเกส; text: Greetings! แดดวันนี้ช่างสว่างสดใส เหมาะแก่การล่องเรือและค้าขายยิ่งนัก!">
-                    <a-cylinder position="0 0.8 0" radius="0.35" height="1.6" color="#4B0082" shadow></a-cylinder>
-                    <a-sphere position="0 1.8 0" radius="0.3" color="#FFDEAD" shadow></a-sphere>
+            <a-entity
+                position="0.8 0 -20"
+                rotation="0 -90 0"
+                minimap-dot="type: npc"
+            >
+                <a-entity
+                    class="clickable"
+                    npc-interact="name: พ่อค้าชาวโปรตุเกส; text: Greetings! แดดวันนี้ช่างสว่างสดใส เหมาะแก่การล่องเรือและค้าขายยิ่งนัก!"
+                >
+                    <a-cylinder
+                        position="0 0.8 0"
+                        radius="0.35"
+                        height="1.6"
+                        color="#4B0082"
+                        shadow
+                    ></a-cylinder>
+                    <a-sphere
+                        position="0 1.8 0"
+                        radius="0.3"
+                        color="#FFDEAD"
+                        shadow
+                    ></a-sphere>
                 </a-entity>
             </a-entity>
-            <a-text value="..." position="0 2.6 -20" align="center" color="#FFFFFF" scale="2 2 2" animation="property: position; to: 0 2.8 -20; dur: 800; loop: true; dir: alternate"></a-text>
-            <a-sound position="0 1.6 -20" src="#sound-talk" autoplay="true" loop="true" volume="0.4" maxDistance="12" rolloffFactor="1"></a-sound>
-
-            <a-entity class="clickable" quest-item="type: garland" minimap-dot="type: quest" position="-8 1 -12" animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear" animation__float="property: position; dir: alternate; to: -8 1.5 -12; loop: true; dur: 1500; easing: easeInOutSine">
-                <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
-                <a-text value="พวงมาลัย" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
-                <a-gltf-model src="#model-garland" scale="1 1 1"></a-gltf-model>
-            </a-entity>
-
-            <a-entity class="clickable" quest-item="type: steamer" minimap-dot="type: quest" position="-15 1 -25" animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear" animation__float="property: position; dir: alternate; to: -15 1.5 -25; loop: true; dur: 1500; easing: easeInOutSine">
-                <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
-                <a-text value="หวดนึ่งข้าว" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
-                <a-gltf-model src="#model-steamer" scale="0.005 0.005 0.005"></a-gltf-model>
-            </a-entity>
-
-            <a-entity class="clickable" quest-item="type: pillow" minimap-dot="type: quest" position="10 1 -45" animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear" animation__float="property: position; dir: alternate; to: 10 1.5 -45; loop: true; dur: 1500; easing: easeInOutSine">
-                <a-light type="point" color="#00FFFF" intensity="1.5" distance="3"></a-light>
-                <a-text value="หมอนสามเหลี่ยม" position="0 1 0" align="center" color="#00FFFF" scale="0.6 0.6 0.6"></a-text>
-                <a-gltf-model src="#model-pillow" scale="2 2 2"></a-gltf-model>
-            </a-entity>
-
-            <a-camera position="0 1.6 0" minimap-player wasd-controls="acceleration: 150">
+            <a-text
+                value="..."
+                position="0 2.6 -20"
+                align="center"
+                color="#FFFFFF"
+                scale="2 2 2"
+                animation="property: position; to: 0 2.8 -20; dur: 800; loop: true; dir: alternate"
+            ></a-text>
+            <a-sound
+                position="0 1.6 -20"
+                src="#sound-talk"
+                autoplay="true"
+                loop="true"
+                volume="0.4"
+                maxDistance="12"
+                rolloffFactor="1"
+                poolSize="2"
+            ></a-sound>
+            <a-camera
+                position="0 1.6 0"
+                minimap-player
+                wasd-controls="acceleration: 150"
+            >
                 <a-cursor color="#FFF"></a-cursor>
-                
-                <a-entity id="inspect-model" visible="false" position="0 0 -1.5" animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"></a-entity>
-                <a-light type="point" intensity="1" distance="5" position="0 1 0"></a-light>
-            </a-camera>
 
+                <a-entity
+                    id="inspect-model"
+                    visible="false"
+                    position="0 0 -1.5"
+                    animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+                ></a-entity>
+                <a-light
+                    type="point"
+                    intensity="1"
+                    distance="5"
+                    position="0 1 0"
+                ></a-light>
+            </a-camera>
         </a-scene>
     </body>
 </html>
