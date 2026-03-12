@@ -31,6 +31,7 @@
                 display: none; position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%);
                 width: 80%; max-width: 600px; background: rgba(0, 0, 0, 0.85); border: 2px solid #d4af37;
                 color: white; padding: 20px; border-radius: 10px; z-index: 999; text-align: center; box-shadow: 0px 0px 15px #ffd700;
+                max-height: 80vh; overflow-y: auto; /* เพิ่มเพื่อไม่ให้กล่องล้นจอกรณีรูปใหญ่ */
             }
             .box-title { color: #ffd700; font-weight: bold; font-size: 1.3em; margin-bottom: 10px; }
             .box-desc { font-size: 1.1em; line-height: 1.5; }
@@ -72,15 +73,12 @@
             }
             #inspect-bg { display: none; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); z-index: 1000; }
 
-            /* ========================================= */
             /* 🗺️ ระบบแผนที่นำทาง (Minimap HUD) */
-            /* ========================================= */
             #minimap-container {
                 position: absolute; top: 20px; left: 20px; width: 160px; height: 160px;
                 background: rgba(0, 20, 10, 0.6); border: 3px solid #00FFFF; border-radius: 50%;
                 z-index: 998; overflow: hidden; box-shadow: 0 0 15px #00FFFF;
             }
-            /* เส้นกากบาทพิกัด */
             #minimap-container::before { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: rgba(0, 255, 255, 0.2); }
             #minimap-container::after { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 100%; background: rgba(0, 255, 255, 0.2); }
             
@@ -91,7 +89,6 @@
             .temple-marker { background: #DAA520; width: 16px; height: 16px; border-radius: 3px; z-index: 4;}
             
             @keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
-            /* ========================================= */
         </style>
 
         <script>
@@ -105,9 +102,9 @@
             let collectedCount = 0; const totalItems = 3;
 
             // 🌟 1. ระบบคำนวณตำแหน่งลงแผนที่เรดาร์
-            const mapScale = 1.333; // อัตราส่วนย่อส่วนจากโลก 3D ลงจอ 160px
+            const mapScale = 1.333;
             function getMapPos(x, z) {
-                return { left: (x * mapScale) + 80, top: ((z + 40) * mapScale) + 80 }; // +40 คือชดเชยแกนให้เจดีย์อยู่บนๆ
+                return { left: (x * mapScale) + 80, top: ((z + 40) * mapScale) + 80 }; 
             }
 
             // 🌟 2. อัปเดตจุดสีเขียว (Player) ตามการเดิน
@@ -135,7 +132,7 @@
                     dot.style.top = mPos.top + 'px';
                     
                     if (this.el.hasAttribute('quest-item')) {
-                        dot.id = 'minimap-quest-' + this.el.getAttribute('quest-item').type; // ฝัง ID ไว้ลบตอนเก็บของ
+                        dot.id = 'minimap-quest-' + this.el.getAttribute('quest-item').type;
                     }
                     document.getElementById('minimap-container').appendChild(dot);
                 }
@@ -171,6 +168,7 @@
                         let mapDot = document.getElementById(`minimap-quest-${itemType}`);
                         if(mapDot) mapDot.style.display = "none";
 
+                        // เมื่อเก็บครบ 3 ชิ้น ให้โชว์ป๊อปอัปแจกชุดไทย
                         if (collectedCount >= totalItems) {
                             setTimeout(() => { document.getElementById("box-quest-complete").style.display = "block"; }, 1000);
                         }
@@ -256,10 +254,19 @@
 
         <div id="quest-hud">ภารกิจ: รวบรวมของใช้โบราณ <span id="quest-progress">0/3</span></div>
 
-        <div id="box-quest-complete" class="overlay-box" style="background: rgba(0, 50, 0, 0.9); border-color: #00FF00;">
-            <h2 style="color: #00FF00;">🎉 ภารกิจสำเร็จ! 🎉</h2>
-            <p>คุณรวบรวมของใช้ในวิถีชีวิตโบราณครบ 3 ชิ้นแล้ว<br>สามารถเปิดคลังความรู้เพื่อศึกษาประวัติศาสตร์ของสิ่งของเหล่านี้ได้เลย!</p>
-            <button class="close-btn" style="background: #00FF00; color: black;" onclick="closeUI('box-quest-complete')">ยอดเยี่ยม</button>
+        <div id="box-quest-complete" class="overlay-box" style="background: rgba(0, 40, 10, 0.95); border-color: #00FF00;">
+            <h2 style="color: #00FF00; margin-top: 0;">🎉 ภารกิจสำเร็จ! 🎉</h2>
+            <p style="font-size: 1.1em;">คุณรวบรวมของใช้ในวิถีชีวิตโบราณครบ 3 ชิ้นแล้ว<br>สามารถเปิดคลังความรู้เพื่อศึกษาประวัติศาสตร์เพิ่มเติมได้เลย</p>
+            
+            <hr style="border-color: #00FF00; margin: 15px 0; opacity: 0.5;">
+            
+            <h3 style="color: #FFD700; margin-bottom: 10px;">🎁 รางวัลพิเศษ: ปลดล็อก "ชุดไทยโบราณ" 🎁</h3>
+            
+            <img src="/rewards/thai-dress.png" alt="ชุดไทยโบราณ" style="max-width: 180px; border-radius: 10px; border: 2px solid #FFD700; box-shadow: 0 0 15px #FFD700;">
+            
+            <p style="color: #E0FFFF; font-size: 0.9em; margin-top: 10px;">สวมใส่ชุดนี้เพื่อเพิ่มอรรถรสในการท่องโลก Metaverse ของกรุงศรีอยุธยา!</p>
+            
+            <button class="close-btn" style="background: #00FF00; color: black; margin-top: 10px;" onclick="closeUI('box-quest-complete')">รับรางวัลและลุยต่อ</button>
         </div>
 
         <button id="inventory-btn" onclick="toggleInventory()">🎒 คลังความรู้</button>
